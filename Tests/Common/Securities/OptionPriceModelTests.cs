@@ -127,6 +127,23 @@ namespace QuantConnect.Tests.Common
             Assert.AreEqual(0, results.Greeks.Theta);
         }
 
+        [TestCase(10, 13)]
+        [TestCase(11, 11)]
+        public void QuantLibPricesExpiringOptionsOnBondHolidays(int month, int day)
+        {
+            var expiry = new DateTime(2025, month, day);
+            var symbol = GetOptionSymbol(Symbols.SPY, OptionStyle.European, OptionRight.Call, strike: 200m, expiry: expiry);
+            var equity = GetEquity(Symbols.SPY, 200m, 0.15m, TimeZones.NewYork);
+            var option = GetOption(symbol, equity, TimeZones.NewYork);
+            option.SetMarketPrice(new Tick { Value = 1m });
+            var contract = GetOptionContract(symbol, Symbols.SPY, expiry);
+
+            var result = OptionPriceModels.QuantLib.BlackScholes().Evaluate(new OptionPriceModelParameters(option, null, contract));
+
+            Assert.That(result.ImpliedVolatility, Is.GreaterThan(0m));
+            Assert.That(result.Greeks.Delta, Is.InRange(0.01m, 0.99m));
+        }
+
         [Test]
         public void ChangesWithEvaluationDate()
         {
