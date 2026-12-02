@@ -155,7 +155,8 @@ namespace QuantConnect.Securities.Option
                     return OptionPriceModelResult.None;
                 }
 
-                var calendar = new UnitedStates();
+                // LEAN already applies exchange holidays when computing settlement and maturity.
+                var calendar = new NullCalendar();
                 var settlementDate = AddDays(contract.Time.Date, Option.DefaultSettlementDays, securityExchangeHours);
                 var underlyingQuoteValue = new SimpleQuote(spot);
 
